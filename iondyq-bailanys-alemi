@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Иондық байланыс әлемі</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#eef4ff;color:#17233c;margin:0;padding:8px}
+#app{max-width:640px;margin:auto;background:#fff;border-radius:16px;padding:14px}
+h2{margin:4px 0 10px;font-size:20px}
+button{padding:11px 14px;margin:4px;font-size:16px;border:2px solid #c5d5f5;border-radius:10px;background:#fff;color:#17233c;cursor:pointer}
+.wide{display:block;width:100%;margin:8px 0;text-align:left}
+.back{background:#2d5bd0;color:#fff;border:0}
+svg{display:block;width:100%;max-height:440px;background:#f8faff;border-radius:12px}
+.msg{font-weight:600;min-height:22px;margin:8px 0}
+.good{color:#1d7a32}.bad{color:#c02f2f}
+input[type=range]{width:100%}
+input[type=number]{width:60px;font-size:18px;padding:6px}
+
+body{background:linear-gradient(135deg,#1a0b3b,#10245c,#063a4a,#2b0a4f);background-size:400% 400%;animation:bg 16s ease infinite;color:#f4f7ff;min-height:100vh;overflow-x:hidden}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+#app{position:relative;z-index:2;background:rgba(14,18,48,.82);border:2px solid #6d5dfc;box-shadow:0 0 30px rgba(109,93,252,.55)}
+h2{color:#ffd84d;text-shadow:0 0 12px rgba(255,216,77,.6)}
+button{background:linear-gradient(135deg,#6d28d9,#2563eb);color:#fff;border:0;font-weight:700;box-shadow:0 4px 0 #1e1b4b;transition:transform .15s,filter .15s}
+button:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.2)}
+button:active{transform:translateY(3px);box-shadow:none}
+.wide{font-size:18px;padding:16px;text-align:center;animation:pop .45s both}
+.wide:nth-of-type(4n+1){background:linear-gradient(135deg,#db2777,#f97316)}
+.wide:nth-of-type(4n+2){background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.wide:nth-of-type(4n+3){background:linear-gradient(135deg,#0d9488,#16a34a)}
+.wide:nth-of-type(4n){background:linear-gradient(135deg,#0284c7,#4f46e5)}
+.back{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.9)}}
+svg{background:radial-gradient(circle,#1e2a6b,#0a0e27);border:1px solid #38bdf8}
+.good{color:#4ade80}.bad{color:#ff7b8a}
+input[type=number]{background:#0a0e27;color:#fff;border:2px solid #38bdf8;border-radius:8px}
+input[type=range]{accent-color:#f472b6}
+#stars{position:fixed;top:8px;right:10px;z-index:5;background:#2b0a4f;border:2px solid #ffd84d;color:#ffd84d;font-weight:800;border-radius:20px;padding:6px 12px}
+.fx{position:fixed;pointer-events:none;z-index:1;border-radius:50%}
+.float{opacity:.22;animation:fl linear infinite}
+@keyframes fl{from{transform:translateY(110vh)}to{transform:translateY(-20vh) rotate(360deg)}}
+.conf{z-index:6;width:9px;height:9px;animation:cf 1.4s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+.pt{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.pt button{margin:0;padding:7px 0;font-size:14px;box-shadow:none;background:#3730a3}
+.pt button.sel{background:#ffd84d;color:#1a0b3b}.pt button:disabled{opacity:.3}
+.lbl{font-size:13px;color:#a5b4fc}
+</style>
+</head>
+<body>
+<div id="stars">⭐ 0</div>
+<div id="app"></div>
+<script>
+var app=document.getElementById("app"),NS="http://www.w3.org/2000/svg";
+function el(t,x,c,p){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;(p||app).appendChild(e);return e}
+function btn(t,f,c,p){var b=el("button",t,c,p);b.onclick=f;return b}
+function sv(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function tx(p,x,y,t,size,fill){var e=sv("text",{x:x,y:y,"text-anchor":"middle","font-size":size||16,"font-weight":700,fill:fill||"#fff"},p);e.textContent=t;return e}
+function page(t,back){app.innerHTML="";if(back)btn("⬅ Кері",back,"back");el("h2",t)}
+var won={},total=0;
+function msg(m,t,ok){m.textContent=t;m.className="msg "+(ok?"good":"bad")}
+function reward(key){if(won[key])return;won[key]=1;total++;document.getElementById("stars").textContent="⭐ "+total;
+ var c=["#ffd84d","#f472b6","#38bdf8","#4ade80","#a78bfa"];
+ for(var i=0;i<50;i++){var d=el("div",null,"fx conf",document.body);d.style.left="50%";d.style.top="45%";d.style.background=c[i%5];
+  d.style.setProperty("--x",(Math.random()*360-180)+"px");d.style.setProperty("--y",(Math.random()*420-210)+"px");setTimeout(function(x){x.remove()},1500,d)}}
+["#f472b6","#38bdf8","#4ade80","#ffd84d","#a78bfa"].forEach(function(col){for(var k=0;k<3;k++){var d=el("div",null,"fx float",document.body),z=12+Math.random()*34;
+ d.style.cssText="width:"+z+"px;height:"+z+"px;background:"+col+";left:"+Math.random()*95+"%;top:0;animation-duration:"+(12+Math.random()*16)+"s;animation-delay:-"+Math.random()*20+"s"}});
+
+
+var timer=null;
+function stop(){if(timer){clearInterval(timer);timer=null}}
+var _page=page;page=function(t,back){stop();_page(t,back)};
+/* [таңба, топ, период, электрон қабаттары] */
+var T=[["H",1,1,[1]],["He",8,1,[2]],["Li",1,2,[2,1]],["Be",2,2,[2,2]],["B",3,2,[2,3]],["C",4,2,[2,4]],["N",5,2,[2,5]],["O",6,2,[2,6]],["F",7,2,[2,7]],["Ne",8,2,[2,8]],
+["Na",1,3,[2,8,1]],["Mg",2,3,[2,8,2]],["Al",3,3,[2,8,3]],["Si",4,3,[2,8,4]],["P",5,3,[2,8,5]],["S",6,3,[2,8,6]],["Cl",7,3,[2,8,7]],["Ar",8,3,[2,8,8]],
+["K",1,4,[2,8,8,1]],["Ca",2,4,[2,8,8,2]],["Br",7,4,[2,8,18,7]]];
+var E={};T.forEach(function(a){E[a[0]]={s:a[0],g:a[1],p:a[2],sh:a[3]}});
+var MET=["Li","Be","Na","Mg","Al","K","Ca"],NON=["N","O","F","P","S","Cl","Br"];
+function val(s){var e=E[s];return MET.indexOf(s)>=0?e.g:NON.indexOf(s)>=0?8-e.g:0}
+function sup(q){if(!q)return"";var n=Math.abs(q);return(n>1?["","","²","³"][n]||n:"")+(q>0?"⁺":"⁻")}
+function table(f){var w=el("div"),g=el("div",null,"pt",w),m={};[1,2,3,4].forEach(function(p){for(var c=1;c<=8;c++){
+ var a=T.filter(function(q){return q[1]===c&&q[2]===p})[0];if(!a){el("span",null,null,g);continue}
+ (function(s){m[s]=btn(s,function(){for(var k in m)m[k].className="";m[s].className="sel";f(s)},null,g)})(a[0])}});return m}
+function svg(box,h){return sv("svg",{viewBox:"0 0 400 "+h},box)}
+function dot(s,x,y,fill){return sv("circle",{cx:x,cy:y,r:7,fill:fill||"#ffd84d",stroke:"#fff"},s)}
+/* Бор моделі. n – сыртқы қабаттағы қазіргі электрон саны */
+function bohr(box,s,onGive,onTake){var e=E[s],sh=e.sh.slice(),v=val(s),metal=MET.indexOf(s)>=0;
+ var v_=svg(box,300),last=sh.length-1,moved=0,info=el("div","","msg",box);
+ function draw(){v_.innerHTML="";var q=metal?moved:-moved;
+  sv("circle",{cx:200,cy:150,r:24,fill:q>0?"#db2777":q<0?"#0284c7":"#4338ca"},v_);tx(v_,200,156,s+sup(q),17);
+  sh.forEach(function(n,i){var R=48+i*27,isL=i===last;sv("circle",{cx:200,cy:150,r:R,fill:"none",stroke:"#5b6bb5"},v_);
+   var count=isL?(metal?n-moved:n+moved):n,slots=isL?(sh.length===1?2:Math.max(8,count)):n;
+   for(var k=0;k<slots;k++){var a=2*Math.PI*k/slots-Math.PI/2,x=200+R*Math.cos(a),y=150+R*Math.sin(a);
+    if(k<count){var d=dot(v_,x,y,isL?"#ffd84d":"#a5b4fc");if(isL&&onGive){d.style.cursor="pointer";hit(x,y,onGive)}}
+    else if(isL&&onTake&&!(metal&&moved===v)){sv("circle",{cx:x,cy:y,r:7,fill:"none",stroke:"#4ade80","stroke-dasharray":"3 2"},v_);hit(x,y,onTake)}}});}
+ function hit(x,y,f){var h=sv("circle",{cx:x,cy:y,r:14,fill:"transparent"},v_);h.style.cursor="pointer";h.onclick=f}
+ var api={draw:draw,info:info,metal:metal,need:v,get moved(){return moved},step:function(){if(moved<v){moved++;draw()}return moved}};draw();return api}
+function done(s){var v=val(s),m=MET.indexOf(s)>=0;return"✅ "+s+(m?" "+v+" электрон берді → катион ":" "+v+" электрон қосып алды → анион ")+s+sup(m?v:-v)}
+
+function home(){page("💫 Иондық байланыс әлемі");el("p","Катион мен анионды кездестір, кристалл құрастыр, ⭐ жина!");
+ [["🔀 1-кезең: Катион мен анион",s1],["🎯 2-кезең: Тұрақты қабат",s2],["🧲 3-кезең: Байланыс құрастыр",s3],["🌐 4-кезең: Ерекшеліктері",s4],["💎 5-кезең: Заттардың қасиеті",s5]]
+ .forEach(function(a){btn(a[0],a[1],"wide")})}
+
+/* 1-кезең */
+function s1(){page("1-кезең. Катион ба, анион ба?",home);el("p","Элементті бас, оның қалай ионға айналатынын көр.");var box;
+ table(function(s){stop();box.innerHTML="";var b=bohr(box,s);
+  if(!b.need){msg(b.info,E[s].g===8?s+": сыртқы қабаты тұрақты, ион түзбейді.":s+": әдетте ковалентті байланыс түзеді. Басқа элементті таңда.",false);return}
+  msg(b.info,s+(b.metal?" – металл, электрон береді…":" – бейметалл, электрон қосып алады…"),true);
+  timer=setInterval(function(){b.step();if(b.moved===b.need){stop();msg(b.info,done(s),true);reward("1"+s)}},900)});
+ box=el("div")}
+
+/* 2-кезең */
+function s2(){page("2-кезең. Тұрақты күйге жеткіз",home);el("p","Сары электронды бассаң – береді. Жасыл бос орынды бассаң – қосып алады.");
+ var list=el("div"),box=el("div");MET.concat(NON).forEach(function(s){btn(s,function(){play(s)},null,list)});
+ function play(s){box.innerHTML="";el("h2",s+" атомы",null,box);var b=bohr(box,s,function(){act(true)},function(){act(false)});
+  function act(give){if(b.moved===b.need)return;
+   if(give!==b.metal){msg(b.info,"❌ Бұл тиімсіз жол. Қайсысы оңай: беру ме, қосып алу ма?",false);return}
+   b.step();if(b.moved===b.need){msg(b.info,done(s),true);reward("2"+s)}else msg(b.info,"Тағы да керек…",true)}
+  msg(b.info,"Сыртқы қабатты тұрақты ет!",true);btn("Қайтадан",function(){play(s)},null,box)}
+ play("Na")}
+
+/* 3-кезең */
+function s3(){page("3-кезең. Иондық байланыс құрастыр",home);
+ el("p","Металл мен бейметалл таңда. Металл атомын басып, электронын бейметалға бер. Қажет болса, атом қос.");
+ var M="Na",X="Cl",nm=1,nx=1,given,got,row=el("div"),btns=[];
+ [["Li","Na","K","Mg","Ca","Al"],["F","Cl","Br","O","S","N"]].forEach(function(l,i){var d=el("div",i?"Бейметалл:":"Металл:","lbl",row);var w=el("div",null,null,row);
+  l.forEach(function(s){var b=btn(s,function(){if(i)X=s;else M=s;nm=nx=1;reset()},null,w);btns.push([b,s])})});
+ btn("➕ металл",function(){if(nm<3){nm++;reset()}});btn("➕ бейметалл",function(){if(nx<3){nx++;reset()}});btn("Қайтадан",function(){nm=nx=1;reset()});
+ var box=el("div");
+ function reset(){stop();btns.forEach(function(p){p[0].style.outline=p[1]===M||p[1]===X?"3px solid #ffd84d":"none"});
+  given=[];got=[];for(var i=0;i<nm;i++)given.push(0);for(i=0;i<nx;i++)got.push(0);draw()}
+ function ypos(i,n){return 150+(i-(n-1)/2)*92}
+ function draw(){box.innerHTML="";var s=svg(box,300),vm=val(M),vx=val(X),info=el("div","","msg",box),nodes=[];
+  function ion(sym,x,y,q,outer,f){var g=sv("g",{},s);sv("circle",{cx:x,cy:y,r:28,fill:q>0?"#db2777":q<0?"#0284c7":"#4338ca"},g);tx(g,x,y+6,sym+sup(q),17);
+   for(var k=0;k<outer;k++){var a=2*Math.PI*k/8-Math.PI/2;dot(g,x+38*Math.cos(a),y+38*Math.sin(a))}
+   if(f){g.style.cursor="pointer";g.onclick=f}nodes.push(g);return g}
+  given.forEach(function(n,i){ion(M,90,ypos(i,nm),n,vm-n,function(){give(i)})});
+  got.forEach(function(n,i){ion(X,310,ypos(i,nx),-n,8-vx+n)});
+  var left=given.reduce(function(a,n){return a+vm-n},0),room=got.reduce(function(a,n){return a+vx-n},0);
+  if(!left&&!room){var f=(M+(nm>1?["","","₂","₃"][nm]:""))+(X+(nx>1?["","","₂","₃"][nx]:""));
+   msg(info,"⚡ Иондар электростатикалық тартылады!",true);
+   var k=0,lines=sv("g",{},s);s.insertBefore(lines,s.firstChild);
+   timer=setInterval(function(){k=Math.min(1,k+.02);var sh=78*k;
+    nodes.forEach(function(g,i){g.setAttribute("transform","translate("+(i<nm?sh:-sh)+",0)")});lines.innerHTML="";
+    for(var a=0;a<nm;a++)for(var b=0;b<nx;b++)sv("line",{x1:90+sh,y1:ypos(a,nm),x2:310-sh,y2:ypos(b,nx),stroke:"#ffd84d","stroke-width":4,"stroke-dasharray":"8 8","stroke-dashoffset":(Date.now()/40)%16},lines);
+    if(k===1){msg(info,"✅ Иондық байланыс түзілді: "+f+". Жалпы заряд = 0."+(M==="Al"&&["Cl","Br","S"].indexOf(X)>=0?" Ескерту: бұл қосылыста ковалентті сипат басым.":""),true);reward("3"+f)}},40)}
+  else if(!left)msg(info,"Бейметалға тағы электрон керек: ➕ металл бас.",false);
+  else if(!room)msg(info,"Металда артық электрон қалды: ➕ бейметалл бас.",false);
+  else msg(info,"Металл атомын бас → электрон ұшады.",true)}
+ var busy=false;
+ function give(i){var j=-1;got.some(function(n,k){if(n<val(X)){j=k;return true}});if(busy||j<0||given[i]>=val(M))return;busy=true;
+  var s=box.querySelector("svg"),d=dot(s,90,ypos(i,nm)),k=0,mine=given;
+  var t=setInterval(function(){k+=.05;d.setAttribute("cx",90+220*k);d.setAttribute("cy",ypos(i,nm)+(ypos(j,nx)-ypos(i,nm))*k-50*Math.sin(Math.PI*k));
+   if(k>=1){clearInterval(t);busy=false;if(given===mine&&s.isConnected){given[i]++;got[j]++;draw()}}},25)}
+ reset()}
+
+/* 4-кезең */
+function s4(){page("4-кезең. Бағытталмаған және қанықпаған",home);
+ el("p","Na⁺ ионының айналасындағы кез келген жерді бас: Cl⁻ қай жақтан келсе де тартылады.");
+ var s=svg(el("div"),400),n=0,info=el("div","","msg");
+ for(var i=0;i<16;i++){var a=i*Math.PI/8;sv("line",{x1:200,y1:200,x2:200+190*Math.cos(a),y2:200+190*Math.sin(a),stroke:"#f472b6",opacity:.25,"stroke-width":2,"stroke-dasharray":"4 8"},s)}
+ var lines=sv("g",{},s),ions=sv("g",{},s);
+ function ball(g,x,y,t,c,r){var q=sv("g",{},g);sv("circle",{cx:x,cy:y,r:r,fill:c},q);tx(q,x,y+6,t,16);return q}
+ ball(ions,200,200,"Na⁺","#db2777",28);
+ var slots=[[200,130],[270,200],[200,270],[130,200],[252,148],[148,252],[200,40],[360,200],[200,360],[40,200]];
+ s.onclick=function(e){if(n>=slots.length)return;var p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(s.getScreenCTM().inverse());
+  var to=slots[n],far=n>=6,g=ball(ions,to[0],to[1],"Cl⁻","#0284c7",far?19:25),k=0,me=++n;
+  var t=setInterval(function(){k=Math.min(1,k+.05);g.setAttribute("transform","translate("+(p.x-to[0])*(1-k)+","+(p.y-to[1])*(1-k)+")");
+   if(k===1){clearInterval(t);sv("line",{x1:200,y1:200,x2:to[0],y2:to[1],stroke:"#ffd84d","stroke-width":far?2:5,opacity:far?.5:1,"stroke-dasharray":far?"5 5":""},lines)}},25);
+  if(me===1)msg(info,"Бір Cl⁻ тартылды. Басқа жақтан тағы бас!",true);
+  else if(me<6)msg(info,me+" Cl⁻. Тартылыс барлық бағытта: БАҒЫТТАЛМАҒАН.",true);
+  else if(me===6){msg(info,"✅ NaCl кристалында Na⁺ 6 Cl⁻ ионымен қоршалады (2-еуі алдында және артында). Тағы бас!",true);reward("4a")}
+  else{msg(info,"✅ Алыстағы иондар да тартылады (әлсіздеу): ҚАНЫҚПАҒАН.",true);reward("4b")}};
+ btn("Қайтадан",s4)}
+
+/* 5-кезең */
+function s5(){page("5-кезең. Иондық заттардың қасиеті",home);
+ [["🧊 Кристалл тор",lattice],["🔨 Қатты, бірақ морт",brittle],["🔥 Балқу температурасы",melt],["💡 Ток өткізу",current]].forEach(function(a){btn(a[0],a[1],"wide")})}
+function cell(s,plus){var g=sv("g",{},s);sv("circle",{r:plus?15:20,fill:plus?"#db2777":"#0284c7"},g);tx(g,0,6,plus?"+":"−",18);return g}
+function put(g,x,y){g.setAttribute("transform","translate("+x+","+y+")")}
+function grid(s,R,C,x0,y0){var a=[];for(var r=0;r<R;r++)for(var c=0;c<C;c++){var o={r:r,c:c,x:x0+c*44,y:y0+r*44,p:(r+c)%2===0};o.g=cell(s,o.p);put(o.g,o.x,o.y);a.push(o)}return a}
+function lattice(){page("Иондық кристалл тор (NaCl)",s5);el("p","Катиондар (+) мен аниондар (−) кезектесіп орналасады. Әр көрші – қарама-қарсы заряд.");
+ grid(svg(el("div"),300),6,8,46,40)}
+function brittle(){page("Қатты, бірақ морт",s5);el("p","Күшті тартылыс кристалды қатты етеді. Балғамен соқсаң не болады?");
+ var s=svg(el("div"),300),a=grid(s,4,6,68,100),h=tx(s,110,50,"🔨",48),info=el("div","","msg"),hit=false;
+ btn("Соқ!",function(){if(hit)return;hit=true;var t=0;timer=setInterval(function(){t++;
+  put(h,0,Math.min(t*3,30));
+  a.forEach(function(o){if(o.r<2){var dx=Math.min(44,t*3),dy=t>30?-(t-30)*2.5:0;put(o.g,o.x+dx,o.y+dy)}});
+  if(t===16)msg(info,"Қабат ығысты: енді бірдей зарядтар қарсы тұр!",false);
+  if(t>=55){stop();msg(info,"✅ Бірдей зарядтар тебіліп, кристалл жарылды – МОРТ.",true);reward("5b")}},50)});
+ btn("Қайтадан",brittle)}
+function melt(){page("Балқу температурасы жоғары",s5);el("p","NaCl-ды қыздыр. Қай температурада балқиды?");
+ var s=svg(el("div"),300),a=grid(s,5,6,90,60),info=el("div","","msg"),sl=el("input");sl.type="range";sl.min=20;sl.max=1000;sl.value=20;
+ timer=setInterval(function(){var T=+sl.value,m=T>=801;a.forEach(function(o){if(m){o.mx=Math.max(-55,Math.min(55,(o.mx||0)+Math.random()*10-5));o.my=Math.max(-30,Math.min(30,(o.my||0)+Math.random()*10-5));put(o.g,o.x+o.mx,o.y+o.my)}
+  else{o.mx=o.my=0;var j=T/801*4;put(o.g,o.x+Math.random()*j-j/2,o.y+Math.random()*j-j/2)}})},60);
+ sl.oninput=function(){var T=+sl.value;msg(info,T+" °C: "+(T>=801?"✅ балқыды! (801 °C)":"әлі қатты. Иондар тек тербеледі."),T>=801);if(T>=801)reward("5m")};sl.oninput()}
+function current(){page("Электр тогын өткізу",s5);el("p","Күйді таңдап, шам жана ма, тексер.");
+ var w=el("div"),s=svg(el("div"),320),info=el("div","","msg"),a,mode,seen={};
+ [["Қатты","q"],["Балқыма","m"],["Ерітінді","a"]].forEach(function(p){btn(p[0],function(){set(p[1])},null,w)});
+ function set(m){stop();mode=m;s.innerHTML="";var on=m!=="q";
+  sv("path",{d:"M60 110V35H170M230 35H340V110",stroke:"#c7d2fe","stroke-width":3,fill:"none"},s);
+  if(on)sv("circle",{cx:200,cy:35,r:34,fill:"#ffd84d",opacity:.4},s);tx(s,200,47,"💡",on?38:30).setAttribute("opacity",on?1:.35);
+  sv("rect",{x:45,y:110,width:310,height:200,rx:14,fill:m==="a"?"#0c4a6e":m==="m"?"#7c2d12":"#111942"},s);
+  sv("rect",{x:52,y:100,width:16,height:190,fill:"#94a3b8"},s);sv("rect",{x:332,y:100,width:16,height:190,fill:"#94a3b8"},s);
+  tx(s,60,92,"−",26);tx(s,340,92,"+",26);
+  a=grid(s,3,4,134,160);
+  if(on)a.forEach(function(o){o.x=95+Math.random()*210;o.y=135+Math.random()*150});
+  timer=setInterval(function(){a.forEach(function(o){if(!on)return;o.x+=(o.p?-1:1)*1.6;o.y+=Math.random()*4-2;o.y=Math.max(135,Math.min(285,o.y));
+   if(o.x<90)o.x=310;if(o.x>310)o.x=90;put(o.g,o.x,o.y)})},50);
+  msg(info,on?"✅ Ток өтеді: иондар еркін қозғалады (катиондар катодқа «−», аниондар анодқа «+»).":"❌ Ток өтпейді: иондар тордың орнында бекітілген.",on);
+  seen[m]=1;if(seen.q&&seen.m&&seen.a)reward("5c")}
+ set("q")}
+home();
+</script>
+</body>
+</html>
